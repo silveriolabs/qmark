@@ -3,9 +3,22 @@ import { PHOTO_ANCHORS, QUESTION_TYPES } from '../schema/compose';
 
 const DIFFICULTIES = ['easy', 'medium', 'hard'];
 
-function lastKey(path: readonly (string | number)[]): string | undefined {
+/** Zod 4 issues often omit `input`; the received type is in the message. */
+function receivedLabel(issue: ZodIssue): string | undefined {
+  const match = /received ([^,\s]+)/.exec(issue.message);
+  if (match) return match[1];
+  if ('input' in issue) {
+    if (issue.input === undefined) return 'undefined';
+    if (issue.input === null) return 'null';
+    return typeof issue.input;
+  }
+  return undefined;
+}
+
+function lastKey(path: readonly PropertyKey[]): string | undefined {
   for (let i = path.length - 1; i >= 0; i--) {
-    if (typeof path[i] === 'string') return path[i] as string;
+    const part = path[i];
+    if (typeof part === 'string') return part;
   }
   return undefined;
 }
@@ -14,15 +27,13 @@ function lastKey(path: readonly (string | number)[]): string | undefined {
 export function codeForIssue(issue: ZodIssue): string {
   switch (issue.code) {
     case 'invalid_type':
-      return issue.received === 'undefined' ? 'missing-key' : 'invalid-type';
-    case 'invalid_enum_value':
+      return receivedLabel(issue) === 'undefined' ? 'missing-key' : 'invalid-type';
+    case 'invalid_value':
       return 'invalid-enum';
-    case 'invalid_union_discriminator':
-      return 'invalid-question-type';
+    case 'invalid_union':
+      return issue.discriminator ? 'invalid-question-type' : 'invalid-value';
     case 'too_small':
       return 'too-small';
-    case 'invalid_union':
-      return 'invalid-value';
     case 'custom':
       return 'rule';
     default:
@@ -31,15 +42,16 @@ export function codeForIssue(issue: ZodIssue): string {
 }
 
 /** Builds a readable message, replacing Zod's terse defaults where they are unhelpful. */
-export function messageForIssue(issue: ZodIssue): string {
+export function messageForIssue(issue: ZodIssue, received?: unknown): string {
   const key = lastKey(issue.path);
-  if (issue.code === 'invalid_type' && issue.received === 'undefined') {
+  if (issue.code === 'invalid_type' && receivedLabel(issue) === 'undefined') {
     return `missing required key "${key}"`;
   }
-  if (issue.code === 'invalid_enum_value') {
-    return `invalid ${key} "${String(issue.received)}"`;
+  if (issue.code === 'invalid_value') {
+    const value = issue.input !== undefined ? issue.input : received;
+    return `invalid ${key} "${String(value)}"`;
   }
-  if (issue.code === 'invalid_union_discriminator') {
+  if (issue.code === 'invalid_union' && issue.discriminator) {
     return 'missing or unknown question type';
   }
   return issue.message;
@@ -49,33 +61,34 @@ export function messageForIssue(issue: ZodIssue): string {
 export function hintForIssue(issue: ZodIssue): string | undefined {
   const key = lastKey(issue.path);
 
-  if (issue.code === 'invalid_enum_value') {
-    return `use one of ${issue.options.join(', ')}`;
+  if (issue.code === 'invalid_value') {
+    return `use one of ${issue.values.join(', ')}`;
   }
-  if (issue.code === 'invalid_union_discriminator') {
+  if (issue.code === 'invalid_union' && issue.discriminator) {
     return `set type to one of ${QUESTION_TYPES.join(', ')}`;
   }
   if (issue.code === 'invalid_type') {
-    if (key === 'version' && issue.received === 'number') {
+    const received = receivedLabel(issue);
+    if (key === 'version' && received === 'number') {
       return 'quote it, e.g. version: "1.0.0"';
     }
-    if (issue.received === 'undefined') {
+    if (received === 'undefined') {
       return `add "${key}:" to this item`;
     }
     if (key === 'answer' && issue.expected === 'boolean') {
       return 'use unquoted true or false';
     }
-    if (issue.expected === 'string' && (issue.received === 'number' || issue.received === 'boolean')) {
+    if (issue.expected === 'string' && (received === 'number' || received === 'boolean')) {
       return 'quote the value so YAML keeps it as text';
     }
     if (issue.expected === 'array') {
       return `write ${key} as a list (- item per line)`;
     }
   }
-  if (issue.code === 'too_small' && issue.type === 'array') {
+  if (issue.code === 'too_small' && issue.origin === 'array') {
     return `add at least ${issue.minimum} item(s) to ${key}`;
   }
-  if (issue.code === 'too_small' && issue.type === 'string') {
+  if (issue.code === 'too_small' && issue.origin === 'string') {
     return `${key} must not be empty`;
   }
 

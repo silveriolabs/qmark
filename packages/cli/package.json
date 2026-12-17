@@ -35,14 +35,14 @@
   },
   "dependencies": {
     "@silverio-labs/qmark-core": "workspace:*",
-    "pdfkit": "^0.20.2",
-    "sharp": "^0.34.4"
+    "pdfkit": "^0.21.0",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
-    "@types/pdfkit": "^0.13.5",
-    "tsup": "^8.0.0",
-    "tsx": "^4.19.0",
-    "typescript": "^5.0.0"
+    "@types/node": "^26.6.12",
+    "@types/pdfkit": "^0.17.7",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3"
   }
 }

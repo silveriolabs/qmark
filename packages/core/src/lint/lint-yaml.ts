@@ -35,6 +35,15 @@ function joinPath(path: readonly (string | number)[]): string {
   return path.length > 0 ? path.join('.') : '(root)';
 }
 
+function valueAt(root: unknown, path: readonly PropertyKey[]): unknown {
+  let current = root;
+  for (const part of path) {
+    if (current == null || typeof current !== 'object') return undefined;
+    current = (current as Record<PropertyKey, unknown>)[part];
+  }
+  return current;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
@@ -165,7 +174,13 @@ export function analyzeComposeYaml(content: string, source = 'compose'): Compose
   const result = composeDocumentSchema.safeParse(raw);
   if (!result.success) {
     for (const issue of result.error.issues) {
-      push('error', issue.path, codeForIssue(issue), messageForIssue(issue), hintForIssue(issue));
+      push(
+        'error',
+        issue.path.filter((part): part is string | number => typeof part !== 'symbol'),
+        codeForIssue(issue),
+        messageForIssue(issue, valueAt(raw, issue.path)),
+        hintForIssue(issue),
+      );
     }
   }
 
