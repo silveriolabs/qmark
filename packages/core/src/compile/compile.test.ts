@@ -88,6 +88,42 @@ const deckFixture = compileComposeYaml(moduleA, { source: 'deck-fixture.qmc.yml'
 const deckKinds = [...iterateDeckFrames(deckFixture)].map((f) => f.kind);
 assert.deepEqual(deckKinds, ['title', 'section-intro', 'question', 'answer']);
 
+const questionsOnly = compileComposeYaml(
+  moduleA.replace('version: 1.0.0\n', 'version: 1.0.0\nanswer-preview: false\n'),
+  { source: 'questions-only.qmc.yml' },
+);
+assert.equal(questionsOnly.answerPreview, false);
+assert.deepEqual(
+  [...iterateDeckFrames(questionsOnly)].map((f) => f.kind),
+  ['title', 'section-intro', 'question'],
+);
+assert.ok(!renderHtmlSlideDeck(questionsOnly, { tier: 'pro' }).includes('class="answer-key"'));
+assert.ok(renderHtmlSlideDeck(deckFixture, { tier: 'pro' }).includes('class="answer-key"'));
+
+const hiddenByOneModule = compile({
+  kind: 'directory',
+  files: [
+    { path: 'a-part.qmc.yml', content: moduleA },
+    {
+      path: 'b-part.qmc.yml',
+      content: moduleB.replace('version: 1.0.0\n', 'version: 1.0.0\nanswer-preview: false\n'),
+    },
+  ],
+});
+assert.equal(hiddenByOneModule.answerPreview, false);
+
+const omittedStaysVisible = compile({
+  kind: 'directory',
+  files: [
+    { path: 'a-part.qmc.yml', content: moduleA },
+    { path: 'b-part.qmc.yml', content: moduleB },
+  ],
+});
+assert.equal(omittedStaysVisible.answerPreview, undefined);
+assert.ok(
+  [...iterateDeckFrames(omittedStaysVisible)].some((f) => f.kind === 'answer'),
+);
+
 const freeHtml = renderHtmlSlideDeck(ast, { tier: 'free' });
 assert.ok(freeHtml.includes(WATERMARK.before));
 assert.ok(freeHtml.includes('slide-section-intro'));

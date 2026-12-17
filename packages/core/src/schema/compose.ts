@@ -199,6 +199,7 @@ export const sectionSchema = z.object({
 export const composeDocumentSchema = z.object({
   version: z.string().min(1),
   name: z.string().min(1),
+  'answer-preview': z.boolean().optional(),
   sections: z.array(sectionSchema).min(1),
 });
 
