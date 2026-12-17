@@ -13,7 +13,9 @@ export function* iterateDeckFrames(ast: QuizAst): Generator<DeckFrame> {
     yield { kind: 'section-intro', section };
     for (const question of section.questions) {
       yield { kind: 'question', section, question };
-      yield { kind: 'answer', section, question };
+      if (ast.answerPreview !== false) {
+        yield { kind: 'answer', section, question };
+      }
     }
   }
 }

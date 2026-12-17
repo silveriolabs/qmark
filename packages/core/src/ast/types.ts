@@ -21,6 +21,8 @@ export type Difficulty = 'easy' | 'medium' | 'hard';
 export interface QuizAst {
   version: string;
   name: string;
+  /** When false, exporters omit per-question answer slides and the answer key. */
+  answerPreview?: boolean;
   sections: SectionAst[];
   /** Present when compiled from multiple module files. */
   sources?: string[];

@@ -178,7 +178,10 @@ export function renderHtmlSlideDeck(
     .flatMap((section) => section.questions)
     .map((q) => `<li>${escapeHtml(formatAnswerLines(q).join(' · '))}</li>`)
     .join('');
-  const answerKey = `<details class="answer-key">
+  const answerKey =
+    ast.answerPreview === false
+      ? ''
+      : `<details class="answer-key">
   <summary>Answer key</summary>
   <ol>${keyItems}</ol>
 </details>`;

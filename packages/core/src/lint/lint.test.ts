@@ -66,6 +66,47 @@ function find(diagnostics: LintDiagnostic[], code: string): LintDiagnostic {
   assert.match(d.hint ?? '', /top-left/);
 }
 
+// answer-preview is a known boolean setting.
+{
+  const result = lintComposeYaml(
+    `version: "1.0.0"
+name: Lint fixture
+answer-preview: false
+sections:
+  - sectionType: S
+    goal: G
+    instructions: I
+    questions:
+      - question: Water freezes at 0 C.
+        type: boolean
+        answer: true
+`,
+  );
+  assert.equal(result.ok, true);
+  assert.equal(parseComposeYaml(
+    `version: "1.0.0"
+name: Lint fixture
+answer-preview: false
+sections:
+  - sectionType: S
+    goal: G
+    instructions: I
+    questions:
+      - question: Water freezes at 0 C.
+        type: boolean
+        answer: true
+`,
+  )['answer-preview'], false);
+}
+
+{
+  const d = find(
+    lint('', 'version: "1.0.0"\nname: X\nanswer-preview: "no"\nsections: []\n'),
+    'invalid-type',
+  );
+  assert.equal(d.path, 'answer-preview');
+}
+
 // Numeric version.
 {
   const d = find(lint('', 'version: 1.0\nname: X\nsections: []\n'), 'invalid-type');

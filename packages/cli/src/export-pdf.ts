@@ -178,6 +178,7 @@ export async function writeQuizPdf(
       }
     }
 
+    if (ast.answerPreview !== false) {
     const keyed = ast.sections.flatMap((section) => section.questions);
     const startKeyPage = () => {
       doc.addPage();
@@ -241,6 +242,7 @@ export async function writeQuizPdf(
       itemsOnPage += 1;
     });
     doc.restore();
+    }
 
     doc.end();
     stream.on('finish', () => resolve());

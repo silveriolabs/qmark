@@ -105,6 +105,9 @@ export function normalizeDocument(
   return {
     version: document.version,
     name: document.name,
+    ...(document['answer-preview'] !== undefined
+      ? { answerPreview: document['answer-preview'] }
+      : {}),
     sections: document.sections.map((section, index) =>
       normalizeSection(section, index, options),
     ),
@@ -122,9 +125,19 @@ export function mergeQuizDocuments(documents: QuizAst[]): QuizAst {
   ];
   const names = [...new Set(documents.map((doc) => doc.name))];
   const name = names.length === 1 ? names[0]! : names.join(' + ');
+  const previewFlags = documents
+    .map((doc) => doc.answerPreview)
+    .filter((value): value is boolean => value !== undefined);
+  const answerPreview = previewFlags.includes(false)
+    ? false
+    : previewFlags.includes(true)
+      ? true
+      : undefined;
+
   return {
     version: documents[0]!.version,
     name,
+    ...(answerPreview !== undefined ? { answerPreview } : {}),
     sections,
     ...(sources.length > 0 ? { sources } : {}),
   };
