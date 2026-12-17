@@ -5,5 +5,3 @@ packages:
 allowBuilds:
   esbuild: true
   sharp: true
-
-publishBranch: develop

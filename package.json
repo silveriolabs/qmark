@@ -10,6 +10,7 @@
   "scripts": {
     "build": "pnpm --recursive --filter \"./packages/**\" build",
     "test": "pnpm --recursive --if-present test",
-    "typecheck": "pnpm --recursive typecheck"
+    "typecheck": "pnpm --recursive typecheck",
+    "release": "pnpm build && pnpm test && pnpm typecheck && pnpm --recursive publish --publish-branch develop"
   }
 }
