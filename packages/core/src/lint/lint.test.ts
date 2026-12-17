@@ -62,6 +62,7 @@ function find(diagnostics: LintDiagnostic[], code: string): LintDiagnostic {
     'invalid-enum',
   );
   assert.equal(d.path, 'sections.0.questions.0.photo_anchor');
+  assert.match(d.message, /sideways/);
   assert.deepEqual([d.line, d.column], [13, 23]);
   assert.match(d.hint ?? '', /top-left/);
 }
