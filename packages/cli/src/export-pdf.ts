@@ -179,69 +179,69 @@ export async function writeQuizPdf(
     }
 
     if (ast.answerPreview !== false) {
-    const keyed = ast.sections.flatMap((section) => section.questions);
-    const startKeyPage = () => {
-      doc.addPage();
-      const { width, height } = doc.page;
-      doc.save();
-      doc.translate(width / 2, height / 2);
-      doc.rotate(180);
-      doc.translate(-width / 2, -height / 2);
-      doc.fillColor('#000');
-    };
+      const keyed = ast.sections.flatMap((section) => section.questions);
+      const startKeyPage = () => {
+        doc.addPage();
+        const { width, height } = doc.page;
+        doc.save();
+        doc.translate(width / 2, height / 2);
+        doc.rotate(180);
+        doc.translate(-width / 2, -height / 2);
+        doc.fillColor('#000');
+      };
 
-    const KEY_ITEMS_PER_PAGE = 30;
-    const keyFontSize = 10;
-    const keyGap = 4;
-    const keyWidth = () => doc.page.width - 96;
-    const keyBottom = () => doc.page.height - 48;
+      const KEY_ITEMS_PER_PAGE = 30;
+      const keyFontSize = 10;
+      const keyGap = 4;
+      const keyWidth = () => doc.page.width - 96;
+      const keyBottom = () => doc.page.height - 48;
 
-    const startKeySheet = (continued: boolean) => {
-      startKeyPage();
-      doc.fontSize(16).text(ast.name, 48, 48, { width: keyWidth() });
-      doc
-        .moveDown(0.2)
-        .fontSize(12)
-        .text(continued ? 'Answer key (continued)' : 'Answer key', { width: keyWidth() });
-      return doc.y + 10;
-    };
+      const startKeySheet = (continued: boolean) => {
+        startKeyPage();
+        doc.fontSize(16).text(ast.name, 48, 48, { width: keyWidth() });
+        doc
+          .moveDown(0.2)
+          .fontSize(12)
+          .text(continued ? 'Answer key (continued)' : 'Answer key', { width: keyWidth() });
+        return doc.y + 10;
+      };
 
-    const KEY_COLUMNS = 3;
-    const KEY_ROWS = KEY_ITEMS_PER_PAGE / KEY_COLUMNS;
-    const columnGap = 16;
-    const columnWidth = () => (keyWidth() - columnGap * (KEY_COLUMNS - 1)) / KEY_COLUMNS;
-    const columnX = (column: number) => 48 + column * (columnWidth() + columnGap);
+      const KEY_COLUMNS = 3;
+      const KEY_ROWS = KEY_ITEMS_PER_PAGE / KEY_COLUMNS;
+      const columnGap = 16;
+      const columnWidth = () => (keyWidth() - columnGap * (KEY_COLUMNS - 1)) / KEY_COLUMNS;
+      const columnX = (column: number) => 48 + column * (columnWidth() + columnGap);
 
-    let topY = startKeySheet(false);
-    let column = 0;
-    let rowsInColumn = 0;
-    let itemsOnPage = 0;
-    let cursorY = topY;
-    keyed.forEach((question, index) => {
-      const line = `${index + 1}. ${formatAnswerLines(question).join(' · ')}`;
-      doc.fontSize(keyFontSize);
-      const height = doc.heightOfString(line, { width: columnWidth() });
-      const pageFull = itemsOnPage >= KEY_ITEMS_PER_PAGE;
-      if (!pageFull && (rowsInColumn >= KEY_ROWS || cursorY + height > keyBottom())) {
-        column += 1;
-        rowsInColumn = 0;
-        cursorY = topY;
-      }
-      if (pageFull || column >= KEY_COLUMNS) {
-        doc.restore();
-        topY = startKeySheet(true);
+      let topY = startKeySheet(false);
+      let column = 0;
+      let rowsInColumn = 0;
+      let itemsOnPage = 0;
+      let cursorY = topY;
+      keyed.forEach((question, index) => {
+        const line = `${index + 1}. ${formatAnswerLines(question).join(' · ')}`;
         doc.fontSize(keyFontSize);
-        column = 0;
-        rowsInColumn = 0;
-        itemsOnPage = 0;
-        cursorY = topY;
-      }
-      doc.text(line, columnX(column), cursorY, { width: columnWidth() });
-      cursorY = doc.y + keyGap;
-      rowsInColumn += 1;
-      itemsOnPage += 1;
-    });
-    doc.restore();
+        const height = doc.heightOfString(line, { width: columnWidth() });
+        const pageFull = itemsOnPage >= KEY_ITEMS_PER_PAGE;
+        if (!pageFull && (rowsInColumn >= KEY_ROWS || cursorY + height > keyBottom())) {
+          column += 1;
+          rowsInColumn = 0;
+          cursorY = topY;
+        }
+        if (pageFull || column >= KEY_COLUMNS) {
+          doc.restore();
+          topY = startKeySheet(true);
+          doc.fontSize(keyFontSize);
+          column = 0;
+          rowsInColumn = 0;
+          itemsOnPage = 0;
+          cursorY = topY;
+        }
+        doc.text(line, columnX(column), cursorY, { width: columnWidth() });
+        cursorY = doc.y + keyGap;
+        rowsInColumn += 1;
+        itemsOnPage += 1;
+      });
+      doc.restore();
     }
 
     doc.end();

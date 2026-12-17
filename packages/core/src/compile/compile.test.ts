@@ -97,8 +97,8 @@ assert.deepEqual(
   [...iterateDeckFrames(questionsOnly)].map((f) => f.kind),
   ['title', 'section-intro', 'question'],
 );
-assert.ok(!renderHtmlSlideDeck(questionsOnly, { tier: 'pro' }).includes('answer-key'));
-assert.ok(renderHtmlSlideDeck(deckFixture, { tier: 'pro' }).includes('answer-key'));
+assert.ok(!renderHtmlSlideDeck(questionsOnly, { tier: 'pro' }).includes('class="answer-key"'));
+assert.ok(renderHtmlSlideDeck(deckFixture, { tier: 'pro' }).includes('class="answer-key"'));
 
 const hiddenByOneModule = compile({
   kind: 'directory',
